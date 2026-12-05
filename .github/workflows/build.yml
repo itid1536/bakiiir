@@ -2,7 +2,11 @@ name: Build APK
 
 on:
   push:
+    branches: [ main, master ]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -15,8 +19,6 @@ jobs:
           for z in *.zip; do
             if [ -f "$z" ]; then unzip -oq "$z"; fi
           done
-          ls -la
-          ls app || echo "!! app folder not found"
 
       - uses: actions/setup-java@v4
         with:
@@ -30,7 +32,18 @@ jobs:
       - name: Build release APK
         run: gradle assembleRelease --no-daemon
 
+      - name: Name the APK
+        run: cp app/build/outputs/apk/release/app-release.apk Bakir.apk
+
       - uses: actions/upload-artifact@v4
         with:
           name: Bakir-APK
-          path: app/build/outputs/apk/release/*.apk
+          path: Bakir.apk
+
+      - name: Publish a Release with the APK
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-${{ github.run_number }}
+          name: "بَكِر - نسخة ${{ github.run_number }}"
+          files: Bakir.apk
+          make_latest: true
