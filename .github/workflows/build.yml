@@ -10,6 +10,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Unpack project files if they were uploaded as a zip
+        run: |
+          for z in *.zip; do
+            if [ -f "$z" ]; then unzip -oq "$z"; fi
+          done
+          ls -la
+          ls app || echo "!! app folder not found"
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
